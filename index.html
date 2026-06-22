@@ -1,0 +1,635 @@
+<!-- Frame — English pool Elo ledger -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Frame — Pool Elo</title>
+<meta name="theme-color" content="#0c2620">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Frame">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --felt:#0c2620; --felt-2:#102e26; --raise:#163a2f; --raise-2:#1a4133;
+    --brass:#c9a24b; --brass-dim:#8a6f31; --line:rgba(201,162,75,.22);
+    --cream:#f1ead9; --muted:#93a99d; --muted-2:#6f867b;
+    --red:#cf2f33; --yellow:#e8b400; --green:#1f7a3d; --brown:#7c4a20;
+    --blue:#2160a8; --pink:#e06c9f; --black:#171717;
+    --good:#5fbf86; --bad:#d2625f;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--cream); font-family:Inter,system-ui,sans-serif;
+    background:
+      radial-gradient(120% 80% at 50% -10%, #163a2f 0%, var(--felt) 55%, #081d18 100%) fixed;
+    min-height:100vh; line-height:1.45;
+    padding:28px 18px 80px;
+  }
+  body::before{ /* faint baize texture */
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.5; z-index:0;
+    background-image:radial-gradient(rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size:3px 3px;
+  }
+  .wrap{max-width:760px; margin:0 auto; position:relative; z-index:1}
+
+  /* ---------- Header / nameplate ---------- */
+  header{text-align:center; margin-bottom:22px}
+  .plate{
+    display:inline-block; padding:10px 30px 12px; border-radius:8px;
+    background:linear-gradient(180deg,#d8b561,#b88f3c 48%,#9c7730);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.5), inset 0 -2px 5px rgba(0,0,0,.35), 0 6px 22px rgba(0,0,0,.4);
+    position:relative;
+  }
+  .plate::before,.plate::after{content:""; position:absolute; top:50%; width:7px; height:7px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #5c4a22, #2e2410); transform:translateY(-50%)}
+  .plate::before{left:9px} .plate::after{right:9px}
+  .wordmark{
+    font-family:Fraunces,Georgia,serif; font-weight:700; font-size:clamp(30px,7vw,46px);
+    letter-spacing:.16em; color:#2c2208; margin:0; line-height:1;
+    text-shadow:0 1px 0 rgba(255,255,255,.35);
+  }
+  .tag{margin:12px 0 0; color:var(--brass); font-size:13px; letter-spacing:.32em; text-transform:uppercase; font-weight:500}
+  .save-pill{margin-top:10px; font-size:11.5px; letter-spacing:.04em; color:var(--muted-2)}
+  .save-pill b{color:var(--muted); font-weight:600}
+
+  /* ---------- Tabs ---------- */
+  nav{display:flex; gap:6px; background:rgba(0,0,0,.25); border:1px solid var(--line);
+    padding:5px; border-radius:12px; margin:0 auto 22px; max-width:480px}
+  nav button{
+    flex:1; appearance:none; border:0; cursor:pointer; padding:10px 8px; border-radius:8px;
+    background:transparent; color:var(--muted); font-family:inherit; font-size:13.5px; font-weight:600;
+    letter-spacing:.02em; transition:background .18s, color .18s;
+  }
+  nav button:hover{color:var(--cream)}
+  nav button[aria-selected="true"]{background:linear-gradient(180deg,var(--raise-2),var(--raise)); color:var(--cream);
+    box-shadow:inset 0 0 0 1px var(--line), 0 2px 8px rgba(0,0,0,.3)}
+
+  .panel{display:none; animation:fade .25s ease}
+  .panel.on{display:block}
+  @keyframes fade{from{opacity:0; transform:translateY(4px)}to{opacity:1; transform:none}}
+
+  .card{background:linear-gradient(180deg,var(--raise),var(--felt-2));
+    border:1px solid var(--line); border-radius:var(--r); padding:18px; box-shadow:0 8px 26px rgba(0,0,0,.28)}
+  .card + .card{margin-top:16px}
+  h2{font-family:Fraunces,serif; font-weight:600; font-size:19px; margin:0 0 2px; letter-spacing:.01em}
+  .sub{color:var(--muted); font-size:12.5px; margin:0 0 16px}
+
+  /* ---------- Honours board ---------- */
+  .board-head{display:flex; align-items:baseline; justify-content:space-between; margin:2px 4px 14px}
+  .board-head h2{margin:0}
+  .count{color:var(--muted); font-size:12px; letter-spacing:.04em}
+  ul{list-style:none; margin:0; padding:0}
+  .row{display:grid; grid-template-columns:30px 42px 1fr auto; align-items:center; gap:12px;
+    padding:13px 6px; border-bottom:1px solid rgba(201,162,75,.12)}
+  .row:last-child{border-bottom:0}
+  .rank{font-family:Fraunces,serif; font-size:20px; color:var(--brass); text-align:center; font-weight:600}
+  .rank.dim{color:var(--muted-2)}
+  .ball{width:42px; height:42px; border-radius:50%; display:grid; place-items:center;
+    font-weight:700; font-size:16px; color:#fff; position:relative; flex:none;
+    box-shadow:inset -3px -4px 7px rgba(0,0,0,.45), inset 2px 2px 5px rgba(255,255,255,.35), 0 2px 5px rgba(0,0,0,.35)}
+  .ball::after{content:""; position:absolute; top:18%; left:24%; width:30%; height:24%; border-radius:50%;
+    background:radial-gradient(circle, rgba(255,255,255,.85), transparent 70%)}
+  .who{min-width:0}
+  .name{font-weight:600; font-size:15.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .meta{color:var(--muted); font-size:12px; margin-top:2px; display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+  .form{display:inline-flex; gap:3px}
+  .pip{width:8px; height:8px; border-radius:50%}
+  .pip.w{background:var(--good)} .pip.l{background:var(--bad); opacity:.65}
+  .elo{font-variant-numeric:tabular-nums; font-weight:700; font-size:21px; text-align:right}
+  .prov{font-size:11px; color:var(--brass); font-weight:600; letter-spacing:.03em; text-align:right}
+  .prov small{display:block; color:var(--muted); font-weight:500; font-variant-numeric:tabular-nums; font-size:15px}
+
+  .divider{display:flex; align-items:center; gap:12px; margin:20px 4px 6px; color:var(--muted-2);
+    font-size:11px; letter-spacing:.2em; text-transform:uppercase}
+  .divider::before,.divider::after{content:""; height:1px; background:var(--line); flex:1}
+
+  .empty{text-align:center; color:var(--muted); padding:30px 10px; font-size:14px}
+  .empty b{color:var(--cream); font-weight:600; display:block; margin-bottom:4px; font-family:Fraunces,serif; font-size:17px}
+
+  /* ---------- Forms ---------- */
+  label{display:block; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted);
+    margin:0 0 7px; font-weight:600}
+  select,input[type=text]{
+    width:100%; padding:12px 13px; border-radius:10px; font-family:inherit; font-size:15px;
+    background:rgba(0,0,0,.28); color:var(--cream); border:1px solid var(--line); appearance:none;
+  }
+  select:focus,input:focus,button:focus-visible{outline:2px solid var(--brass); outline-offset:1px}
+  .field{margin-bottom:16px}
+  .vs{display:grid; grid-template-columns:1fr auto 1fr; gap:12px; align-items:end}
+  .vs .x{font-family:Fraunces,serif; color:var(--brass); font-size:15px; padding-bottom:12px; text-align:center}
+
+  /* margin chooser */
+  .balls{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px}
+  .mbtn{width:40px; height:40px; border-radius:10px; border:1px solid var(--line); cursor:pointer;
+    background:rgba(0,0,0,.25); color:var(--cream); font-family:inherit; font-weight:700; font-size:15px;
+    font-variant-numeric:tabular-nums; transition:.15s}
+  .mbtn:hover{border-color:var(--brass-dim)}
+  .mbtn[aria-pressed="true"]{background:linear-gradient(180deg,var(--brass),var(--brass-dim)); color:#241b06; border-color:var(--brass)}
+  .rack{display:flex; align-items:center; gap:5px; min-height:30px; color:var(--muted); font-size:12.5px; margin-top:2px}
+  .rack .mini{width:22px; height:22px; border-radius:50%; box-shadow:inset -2px -2px 4px rgba(0,0,0,.45), inset 1px 1px 3px rgba(255,255,255,.3)}
+
+  .preview{margin-top:4px; background:rgba(0,0,0,.22); border:1px solid var(--line); border-radius:12px; padding:14px 16px}
+  .preview.hidden{display:none}
+  .pline{display:flex; justify-content:space-between; align-items:center; padding:5px 0; font-size:14.5px}
+  .pline .pn{font-weight:600}
+  .delta{font-variant-numeric:tabular-nums; font-weight:700}
+  .delta.up{color:var(--good)} .delta.down{color:var(--bad)}
+  .delta .to{color:var(--muted); font-weight:500; margin-left:8px; font-size:13px}
+
+  button.primary{
+    width:100%; margin-top:18px; padding:14px; border:0; border-radius:11px; cursor:pointer;
+    font-family:Fraunces,serif; font-weight:600; font-size:16px; letter-spacing:.04em;
+    background:linear-gradient(180deg,#dcb863,#bd9438); color:#241b06;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 6px 18px rgba(0,0,0,.3); transition:filter .15s, transform .05s}
+  button.primary:hover{filter:brightness(1.05)}
+  button.primary:active{transform:translateY(1px)}
+  button.primary:disabled{filter:grayscale(.6) brightness(.7); cursor:not-allowed}
+
+  .add-row{display:flex; gap:10px}
+  .add-row input{flex:1}
+  .add-row button{flex:none; padding:0 18px; border-radius:10px; border:1px solid var(--brass-dim); cursor:pointer;
+    background:linear-gradient(180deg,#dcb863,#bd9438); color:#241b06; font-weight:700; font-family:inherit}
+
+  .plist-row{display:flex; align-items:center; gap:12px; padding:11px 4px; border-bottom:1px solid rgba(201,162,75,.12)}
+  .plist-row:last-child{border-bottom:0}
+  .plist-row .who{flex:1}
+  .ghost{background:transparent; border:1px solid var(--line); color:var(--muted); border-radius:8px;
+    padding:7px 12px; font-family:inherit; font-size:12.5px; cursor:pointer; font-weight:600}
+  .ghost:hover{color:var(--bad); border-color:var(--bad)}
+
+  .frame-log{font-size:13.5px}
+  .flog{display:flex; align-items:center; gap:10px; padding:10px 4px; border-bottom:1px solid rgba(201,162,75,.1)}
+  .flog:last-child{border-bottom:0}
+  .flog .res{flex:1}
+  .flog b{font-weight:600}
+  .flog .w{color:var(--good); font-weight:700; font-variant-numeric:tabular-nums; font-size:12.5px}
+  .flog .by{color:var(--muted); font-size:12px}
+  .flog time{color:var(--muted-2); font-size:11px; white-space:nowrap}
+
+  .tools{display:flex; gap:10px; flex-wrap:wrap; margin-top:18px}
+  .tools .ghost{flex:1; min-width:120px; text-align:center}
+  .tools .ghost.danger:hover{color:var(--bad); border-color:var(--bad)}
+
+  .note{font-size:12px; color:var(--muted); margin-top:14px; line-height:1.6}
+  .note code{background:rgba(0,0,0,.3); padding:1px 6px; border-radius:5px; color:var(--brass); font-size:11.5px}
+
+  .toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(20px);
+    background:#143329; border:1px solid var(--brass); color:var(--cream); padding:11px 20px; border-radius:30px;
+    font-size:13.5px; font-weight:600; box-shadow:0 8px 24px rgba(0,0,0,.4); opacity:0; pointer-events:none;
+    transition:opacity .25s, transform .25s; z-index:50}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:480px){
+    .row{grid-template-columns:24px 38px 1fr auto; gap:9px}
+    .ball{width:38px;height:38px;font-size:14px}
+    .vs{grid-template-columns:1fr; gap:8px} .vs .x{padding:2px 0}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="plate"><h1 class="wordmark">FRAME</h1></div>
+    <p class="tag">English pool Elo ledger</p>
+    <p class="save-pill" id="savePill">Loading…</p>
+  </header>
+
+  <nav role="tablist">
+    <button role="tab" aria-selected="true" data-tab="board">Honours board</button>
+    <button role="tab" aria-selected="false" data-tab="record">Record a frame</button>
+    <button role="tab" aria-selected="false" data-tab="players">Players</button>
+  </nav>
+
+  <!-- BOARD -->
+  <section class="panel on" id="board">
+    <div class="card">
+      <div class="board-head">
+        <h2>Honours board</h2>
+        <span class="count" id="boardCount"></span>
+      </div>
+      <ul id="ratedList"></ul>
+      <div id="provWrap" hidden>
+        <div class="divider">Settling in · need 5 frames</div>
+        <ul id="provList"></ul>
+      </div>
+      <div class="empty" id="boardEmpty" hidden>
+        <b>No players yet</b>
+        Add a few players, then record their frames to build the board.
+      </div>
+    </div>
+  </section>
+
+  <!-- RECORD -->
+  <section class="panel" id="record">
+    <div class="card">
+      <h2>Record a frame</h2>
+      <p class="sub">Pick the winner and loser, then how many balls the frame was won by.</p>
+
+      <div class="vs">
+        <div class="field" style="margin:0">
+          <label for="winner">Winner</label>
+          <select id="winner"></select>
+        </div>
+        <div class="x">beat</div>
+        <div class="field" style="margin:0">
+          <label for="loser">Loser</label>
+          <select id="loser"></select>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:18px">
+        <label>Won by (balls)</label>
+        <div class="balls" id="marginBtns"></div>
+        <div class="rack" id="rack"></div>
+      </div>
+
+      <div class="preview hidden" id="preview">
+        <div class="pline">
+          <span class="pn" id="pwName"></span>
+          <span class="delta up" id="pwDelta"></span>
+        </div>
+        <div class="pline">
+          <span class="pn" id="plName"></span>
+          <span class="delta down" id="plDelta"></span>
+        </div>
+      </div>
+
+      <button class="primary" id="recordBtn" disabled>Record frame</button>
+      <p class="note">Rating change grows when you beat a higher‑rated player and when you win by more balls. New players use a faster settling rate for their first 5 frames.</p>
+    </div>
+
+    <div class="card" id="recentCard" hidden>
+      <h2>Recent frames</h2>
+      <div class="frame-log" id="frameLog"></div>
+    </div>
+  </section>
+
+  <!-- PLAYERS -->
+  <section class="panel" id="players">
+    <div class="card">
+      <h2>Players</h2>
+      <p class="sub">Everyone starts at 1000. A player is rated once they’ve played 5 frames.</p>
+      <div class="field" style="margin-bottom:18px">
+        <label for="newName">Add a player</label>
+        <div class="add-row">
+          <input type="text" id="newName" placeholder="e.g. Franklin" maxlength="22" autocomplete="off">
+          <button id="addBtn">Add</button>
+        </div>
+      </div>
+      <ul id="playerList"></ul>
+      <div class="empty" id="playersEmpty" hidden>
+        <b>No players yet</b>
+        Add your first player above to get started.
+      </div>
+      <div class="tools">
+        <button class="ghost" id="exportBtn">Export backup</button>
+        <button class="ghost" id="importBtn">Import backup</button>
+        <button class="ghost danger" id="resetBtn">Reset everything</button>
+        <input type="file" id="importFile" accept="application/json" hidden>
+      </div>
+      <p class="note">Your data saves automatically to this artifact. Use <code>Export backup</code> to keep a copy as a file you can re‑import later.</p>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- model ---------------- */
+const KEY = "frameEloData";
+const BALL = { red:"#cf2f33", yellow:"#e8b400", green:"#1f7a3d", brown:"#7c4a20", blue:"#2160a8", pink:"#e06c9f", black:"#171717" };
+const PALETTE = Object.values(BALL);
+const DARK_TEXT = new Set(["#e8b400"]); // yellow needs dark text
+const START = 1000, FLOOR = 100, RATE_PROV = 40, RATE_RATED = 24, PROV_GAMES = 5;
+
+let state = { players: [], frames: [] };
+const isFile = (location.protocol === "file:");   // a downloaded file opened directly
+let storageMode = isFile ? "local" : "cloud";     // cloud (in Claude) | local (file) | memory
+const ui = { tab:"board", margin:1, winner:"", loser:"" };
+
+/* ---------------- elo maths ---------------- */
+function expected(a, b){ return 1 / (1 + Math.pow(10, (b - a) / 400)); }
+function kFor(p){ return p.played < PROV_GAMES ? RATE_PROV : RATE_RATED; }
+function marginMult(m){ return 1 + (m - 1) * 0.10; }   // 1 ball = 1.0 … 8 balls = 1.70
+
+function computeDeltas(winner, loser, margin){
+  const mult = marginMult(margin);
+  const eW = expected(winner.elo, loser.elo);
+  const wDelta = Math.round(kFor(winner) * mult * (1 - eW));
+  const lDelta = Math.round(kFor(loser)  * mult * (0 - (1 - eW)));
+  // respect the floor for the loser
+  const lAfterRaw = loser.elo + lDelta;
+  const lAdj = lAfterRaw < FLOOR ? (FLOOR - loser.elo) : lDelta;
+  return { wDelta, lDelta: lAdj };
+}
+
+/* ---------------- storage ----------------
+   In the Claude app we use window.storage (syncs across sessions).
+   In a downloaded file that bridge never answers, so we time out and
+   fall back to this browser's localStorage, then to in-memory.        */
+function withTimeout(promise, ms){
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))
+  ]);
+}
+function applyRaw(raw){
+  try{ const d = JSON.parse(raw); if(d && d.players) state = d; }catch(e){}
+}
+async function load(){
+  // 1) Try Claude's storage — but only when not a downloaded file, and never hang on it.
+  if(!isFile && window.storage && typeof window.storage.get === "function"){
+    try{
+      const r = await withTimeout(window.storage.get(KEY), 1500);
+      storageMode = "cloud";
+      if(r && r.value) applyRaw(r.value);
+      return;
+    }catch(e){ /* key unset, or a dead bridge — fall through */ }
+  }
+  // 2) Fall back to this browser's own storage (works in a downloaded file).
+  try{
+    const raw = localStorage.getItem(KEY);
+    storageMode = "local";
+    if(raw) applyRaw(raw);
+  }catch(e){ storageMode = "memory"; }
+}
+async function save(){
+  const val = JSON.stringify(state);
+  try{
+    if(storageMode === "cloud"){ await withTimeout(window.storage.set(KEY, val), 1500); }
+    else if(storageMode === "local"){ localStorage.setItem(KEY, val); }
+    /* memory: nothing persistent */
+  }catch(e){
+    if(storageMode === "cloud"){            // cloud vanished mid-session → drop to local
+      try{ localStorage.setItem(KEY, val); storageMode = "local"; }
+      catch(_){ storageMode = "memory"; }
+    }else if(storageMode === "local"){ storageMode = "memory"; }
+  }
+  updateSavePill();
+}
+function updateSavePill(){
+  const el = document.getElementById("savePill");
+  const n = state.players.length, f = state.frames.length;
+  const tally = `${n} player${n===1?"":"s"} · ${f} frame${f===1?"":"s"}`;
+  el.innerHTML =
+    storageMode === "cloud" ? `<b>Saved</b> · ${tally}`
+  : storageMode === "local" ? `<b>Saved to this browser</b> · ${tally}`
+  : `Not saving here — session only. Use Export backup.`;
+}
+
+/* ---------------- helpers ---------------- */
+const uid = () => Math.random().toString(36).slice(2, 9);
+function colourFor(p){ return PALETTE[p.colour % PALETTE.length]; }
+function initial(name){ return (name.trim()[0] || "?").toUpperCase(); }
+function byElo(a, b){ return b.elo - a.elo || a.name.localeCompare(b.name); }
+function find(id){ return state.players.find(p => p.id === id); }
+
+function ballHTML(p, cls=""){
+  const c = colourFor(p);
+  const txt = DARK_TEXT.has(c) ? "#241b06" : "#fff";
+  return `<span class="ball ${cls}" style="background:radial-gradient(circle at 60% 60%, ${c}, ${shade(c,-22)});color:${txt}">${initial(p.name)}</span>`;
+}
+function shade(hex, pct){
+  const n = parseInt(hex.slice(1),16); let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  const f = pct/100; r=Math.round(r+(f<0?r:255-r)*f); g=Math.round(g+(f<0?g:255-g)*f); b=Math.round(b+(f<0?b:255-b)*f);
+  return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+}
+function toast(msg){
+  const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove("show"), 2200);
+}
+
+/* ---------------- render: board ---------------- */
+function renderBoard(){
+  const rated = state.players.filter(p => p.played >= PROV_GAMES).sort(byElo);
+  const prov  = state.players.filter(p => p.played <  PROV_GAMES).sort(byElo);
+  const ratedList = document.getElementById("ratedList");
+  const provList  = document.getElementById("provList");
+  const provWrap  = document.getElementById("provWrap");
+  const empty     = document.getElementById("boardEmpty");
+
+  document.getElementById("boardCount").textContent =
+    state.players.length ? `${rated.length} rated · ${prov.length} settling` : "";
+
+  empty.hidden = state.players.length > 0;
+
+  ratedList.innerHTML = rated.map((p, i) => `
+    <li class="row">
+      <div class="rank">${i+1}</div>
+      ${ballHTML(p)}
+      <div class="who">
+        <div class="name">${esc(p.name)}</div>
+        <div class="meta">${p.won}–${p.lost} ${formHTML(p)}</div>
+      </div>
+      <div class="elo">${p.elo}</div>
+    </li>`).join("");
+
+  provWrap.hidden = prov.length === 0;
+  provList.innerHTML = prov.map(p => `
+    <li class="row">
+      <div class="rank dim">–</div>
+      ${ballHTML(p)}
+      <div class="who">
+        <div class="name">${esc(p.name)}</div>
+        <div class="meta">${p.won}–${p.lost} ${formHTML(p)}</div>
+      </div>
+      <div class="prov">${p.played}/5<small>${p.elo}</small></div>
+    </li>`).join("");
+}
+function formHTML(p){
+  if(!p.history.length) return "";
+  const pips = p.history.slice(-5).map(r => `<span class="pip ${r}"></span>`).join("");
+  return `<span class="form">${pips}</span>`;
+}
+
+/* ---------------- render: record ---------------- */
+function fillSelects(){
+  const opts = state.players.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  const html = `<option value="">— select —</option>` +
+    opts.map(p => `<option value="${p.id}">${esc(p.name)} · ${p.elo}</option>`).join("");
+  const w = document.getElementById("winner"), l = document.getElementById("loser");
+  w.innerHTML = html; l.innerHTML = html;
+  w.value = ui.winner; l.value = ui.loser;
+}
+function renderMarginButtons(){
+  const box = document.getElementById("marginBtns");
+  box.innerHTML = [1,2,3,4,5,6,7,8].map(m =>
+    `<button class="mbtn" data-m="${m}" aria-pressed="${m===ui.margin}">${m}</button>`).join("");
+}
+function renderRack(){
+  const m = ui.margin;
+  const colours = m - 1;                 // unpotted colour balls
+  let html = "";
+  for(let i=0;i<colours;i++)
+    html += `<span class="mini" style="background:radial-gradient(circle at 60% 60%, #d8c089, #9c7e3e)"></span>`;
+  html += `<span class="mini" style="background:radial-gradient(circle at 60% 60%, #333, #000)"></span>`; // the black
+  const label = colours === 0 ? "loser left only the black (lost on the black)"
+    : `loser left ${colours} colour${colours===1?"":"s"} + the black`;
+  document.getElementById("rack").innerHTML = html + `<span style="margin-left:6px">${label}</span>`;
+}
+function renderPreview(){
+  const w = find(ui.winner), l = find(ui.loser);
+  const pv = document.getElementById("preview");
+  const btn = document.getElementById("recordBtn");
+  const valid = w && l && w.id !== l.id;
+  btn.disabled = !valid;
+  if(!valid){ pv.classList.add("hidden"); return; }
+  const { wDelta, lDelta } = computeDeltas(w, l, ui.margin);
+  pv.classList.remove("hidden");
+  document.getElementById("pwName").textContent = w.name;
+  document.getElementById("plName").textContent = l.name;
+  const wd = document.getElementById("pwDelta"), ld = document.getElementById("plDelta");
+  wd.innerHTML = `+${wDelta}<span class="to">→ ${w.elo + wDelta}</span>`;
+  ld.innerHTML = `${lDelta}<span class="to">→ ${l.elo + lDelta}</span>`;
+}
+function renderFrameLog(){
+  const card = document.getElementById("recentCard");
+  const log = document.getElementById("frameLog");
+  const recent = state.frames.slice(-8).reverse();
+  card.hidden = recent.length === 0;
+  log.innerHTML = recent.map(f => `
+    <div class="flog">
+      <div class="res"><b>${esc(f.winnerName)}</b> beat ${esc(f.loserName)}
+        <span class="by">· by ${f.margin}</span>
+        <span class="w">(+${f.wDelta} / ${f.lDelta})</span></div>
+      <time>${timeAgo(f.ts)}</time>
+    </div>`).join("");
+}
+
+/* ---------------- render: players ---------------- */
+function renderPlayers(){
+  const list = document.getElementById("playerList");
+  const empty = document.getElementById("playersEmpty");
+  const ps = state.players.slice().sort(byElo);
+  empty.hidden = ps.length > 0;
+  list.innerHTML = ps.map(p => `
+    <li class="plist-row">
+      ${ballHTML(p)}
+      <div class="who">
+        <div class="name">${esc(p.name)}</div>
+        <div class="meta">${p.elo} · ${p.played} frame${p.played===1?"":"s"} · ${p.won}–${p.lost}${p.played<PROV_GAMES?` · provisional`:""}</div>
+      </div>
+      <button class="ghost" data-del="${p.id}">Remove</button>
+    </li>`).join("");
+}
+
+/* ---------------- actions ---------------- */
+function addPlayer(name){
+  name = name.trim();
+  if(!name) return;
+  if(state.players.some(p => p.name.toLowerCase() === name.toLowerCase())){ toast("That name is already taken"); return; }
+  state.players.push({ id:uid(), name, elo:START, played:0, won:0, lost:0, history:[], colour:state.players.length });
+  save(); renderAll(); toast(`${name} added at ${START}`);
+}
+function removePlayer(id){
+  const p = find(id); if(!p) return;
+  if(!confirm(`Remove ${p.name}? Their record will be deleted. Past frames stay in the log.`)) return;
+  state.players = state.players.filter(x => x.id !== id);
+  if(ui.winner===id) ui.winner=""; if(ui.loser===id) ui.loser="";
+  save(); renderAll();
+}
+function recordFrame(){
+  const w = find(ui.winner), l = find(ui.loser);
+  if(!w || !l || w.id === l.id) return;
+  const { wDelta, lDelta } = computeDeltas(w, l, ui.margin);
+  w.elo += wDelta; w.played++; w.won++; w.history.push("w");
+  l.elo += lDelta; l.played++; l.lost++; l.history.push("l");
+  state.frames.push({ id:uid(), ts:Date.now(), winnerId:w.id, loserId:l.id,
+    winnerName:w.name, loserName:l.name, margin:ui.margin, wDelta, lDelta });
+  ui.winner=""; ui.loser=""; ui.margin=1;
+  save(); renderAll();
+  toast(`${w.name} +${wDelta} · ${l.name} ${lDelta}`);
+}
+
+/* ---------------- backup ---------------- */
+function exportData(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `frame-elo-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); URL.revokeObjectURL(a.href);
+}
+function importData(file){
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const d = JSON.parse(r.result);
+      if(!d || !Array.isArray(d.players)) throw 0;
+      state = { players:d.players, frames:Array.isArray(d.frames)?d.frames:[] };
+      save(); renderAll(); toast("Backup imported");
+    }catch(e){ toast("That file couldn’t be read"); }
+  };
+  r.readAsText(file);
+}
+function resetAll(){
+  if(!confirm("Delete all players and frames? This can’t be undone.")) return;
+  state = { players:[], frames:[] }; ui.winner=""; ui.loser=""; ui.margin=1;
+  save(); renderAll(); toast("Everything reset");
+}
+
+/* ---------------- utils ---------------- */
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function timeAgo(ts){
+  const s = (Date.now()-ts)/1000;
+  if(s<60) return "just now";
+  if(s<3600) return Math.floor(s/60)+"m ago";
+  if(s<86400) return Math.floor(s/3600)+"h ago";
+  return Math.floor(s/86400)+"d ago";
+}
+
+/* ---------------- render all + wiring ---------------- */
+function renderAll(){
+  renderBoard(); fillSelects(); renderMarginButtons(); renderRack(); renderPreview();
+  renderFrameLog(); renderPlayers(); updateSavePill();
+}
+function switchTab(name){
+  ui.tab = name;
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute("aria-selected", b.dataset.tab===name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle("on", p.id===name));
+}
+
+document.querySelectorAll('nav button').forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+document.getElementById("winner").addEventListener("change", e => { ui.winner=e.target.value; renderPreview(); });
+document.getElementById("loser").addEventListener("change", e => { ui.loser=e.target.value; renderPreview(); });
+document.getElementById("marginBtns").addEventListener("click", e => {
+  const b = e.target.closest(".mbtn"); if(!b) return;
+  ui.margin = +b.dataset.m;
+  document.querySelectorAll(".mbtn").forEach(x => x.setAttribute("aria-pressed", x===b));
+  renderRack(); renderPreview();
+});
+document.getElementById("recordBtn").addEventListener("click", recordFrame);
+document.getElementById("addBtn").addEventListener("click", () => {
+  const i = document.getElementById("newName"); addPlayer(i.value); i.value=""; i.focus();
+});
+document.getElementById("newName").addEventListener("keydown", e => {
+  if(e.key==="Enter"){ addPlayer(e.target.value); e.target.value=""; }
+});
+document.getElementById("playerList").addEventListener("click", e => {
+  const b = e.target.closest("[data-del]"); if(b) removePlayer(b.dataset.del);
+});
+document.getElementById("exportBtn").addEventListener("click", exportData);
+document.getElementById("importBtn").addEventListener("click", () => document.getElementById("importFile").click());
+document.getElementById("importFile").addEventListener("change", e => { if(e.target.files[0]) importData(e.target.files[0]); e.target.value=""; });
+document.getElementById("resetBtn").addEventListener("click", resetAll);
+
+/* ---------------- boot ---------------- */
+(async function(){
+  try{ await load(); }catch(e){ storageMode = "memory"; }
+  try{
+    state.players.forEach((p,i)=>{ if(typeof p.colour!=="number") p.colour=i; if(!Array.isArray(p.history)) p.history=[]; });
+  }catch(e){}
+  renderAll();   // always paints, whatever storage did
+})();
+
+/* Register the offline service worker (only when hosted on a real server). */
+if("serviceWorker" in navigator && location.protocol.startsWith("http") && !isFile){
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
